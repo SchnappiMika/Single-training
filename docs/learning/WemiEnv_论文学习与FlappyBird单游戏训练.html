@@ -1,0 +1,660 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>WemiEnv 论文学习与 Flappy Bird 单游戏训练</title><style>
+:root{color-scheme:light;--ink:#20252b;--muted:#5b6570;--line:#dce1e5;--accent:#246547;--size:17px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,'Microsoft YaHei',sans-serif;font-size:var(--size);line-height:1.95}
+a{color:#245f49;text-underline-offset:3px}a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #c49d36;outline-offset:3px}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:10px 22px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.top strong{margin-right:auto}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+button,.pill{border:1px solid #cdd5cf;background:#fff;border-radius:6px;color:var(--ink);padding:6px 11px;font:inherit;cursor:pointer;line-height:1.5}
+button:hover,button[aria-pressed=true]{background:#eef5ef;border-color:var(--accent)}
+.progress{height:3px;position:fixed;top:0;left:0;width:0;z-index:10;background:var(--accent)}
+.layout{max-width:1390px;margin:auto;display:grid;grid-template-columns:290px minmax(0,1fr);gap:38px;padding:30px 34px}
+nav{position:sticky;top:90px;max-height:calc(100vh - 115px);overflow:auto;align-self:start;font-size:13px;padding-right:16px}
+nav h2{font-size:16px;margin:0 0 12px}nav a{display:block;text-decoration:none;color:#4d5752;padding:6px 9px;border-left:2px solid transparent;line-height:1.65;margin-bottom:3px}nav a:hover,nav a.current{border-left-color:var(--accent);background:#f3f7f3;color:#183c2b}
+article{max-width:960px;min-width:0;padding-bottom:90px}h1{font-size:clamp(27px,3vw,38px);line-height:1.45;margin:0 0 22px;letter-spacing:-.02em}h2{font-size:25px;line-height:1.55;margin:55px 0 19px;padding-top:18px;border-top:1px solid var(--line)}h3{font-size:20px;line-height:1.65;margin-top:29px}
+p{margin:15px 0}li{margin:9px 0}ol,ul{padding-left:1.6em}code{font-family:Consolas,'Cascadia Code',monospace;font-size:.87em;background:#f3f4f4;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow:auto;padding:18px 20px;border:1px solid var(--line);border-radius:7px;background:#fafafa;line-height:1.85;font-size:14px;max-width:100%;tab-size:4}pre code{padding:0;background:transparent;white-space:pre;overflow-wrap:normal;font-size:inherit}
+.table-scroll{overflow-x:auto;margin:22px 0;border:1px solid var(--line);border-radius:6px;max-width:100%}table{border-collapse:collapse;width:100%;font-size:.86em;line-height:1.85}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top;min-width:110px}th{background:#f6f7f6;font-weight:600}tr:last-child td{border-bottom:0}td:first-child{font-weight:500}table a{overflow-wrap:anywhere}
+.meta{font-size:14px;color:var(--muted);border-bottom:1px solid var(--line);padding:0 0 18px;margin-bottom:22px}.meta a{margin-right:12px}.lab{margin:28px 0;border:1px solid #b8cfc0;border-radius:9px;padding:20px;background:#fff}.lab h2{border:0;margin:0 0 12px;padding:0;font-size:21px}.lab p{font-size:15px}.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}.lab-panel[hidden]{display:none}.lab label{font-size:15px;display:block}.lab input{width:min(100%,350px);accent-color:var(--accent);vertical-align:middle}.value{font-family:Consolas,monospace;color:#1e5b3d}.count-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}.count-grid div{border:1px solid var(--line);border-radius:5px;padding:10px;line-height:1.6;font-size:13px}.count-grid strong{font-size:23px;display:block;font-variant-numeric:tabular-nums}.dots{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;max-width:390px;margin:14px 0}.dot{height:14px;border:1px solid #79847c;background:#fff}.dot.old{background:#426f52;border-color:#426f52}.note{color:var(--muted);font-size:14px}details{border:1px solid var(--line);border-radius:7px;padding:13px 17px;margin:22px 0}summary{cursor:pointer;font-weight:600}footer{font-size:13px;color:var(--muted);margin-top:45px;padding-top:18px;border-top:1px solid var(--line)}.nav-toggle{display:none}
+@media(max-width:1000px){.layout{grid-template-columns:240px minmax(0,1fr);padding:24px;gap:24px}body{font-size:16px}}
+@media(max-width:760px){.top{padding:8px 14px;gap:6px}.top strong{font-size:13px}.nav-toggle{display:inline-block}.layout{display:block;padding:23px 17px}nav{display:none;position:static;max-height:65vh;margin-bottom:28px;border-bottom:1px solid var(--line);padding-bottom:18px}nav.open{display:block}h1{font-size:27px}h2{font-size:22px;margin-top:43px}h3{font-size:19px}pre{font-size:12px;padding:13px}th,td{padding:9px;min-width:105px}.count-grid{grid-template-columns:1fr}.count-grid strong{display:inline;margin-right:8px;font-size:20px}.lab{padding:16px}.toolbar{gap:5px}button{padding:5px 8px}.dots{gap:3px}.dot{height:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{.top,nav,.progress,.lab{display:none!important}.layout{display:block;padding:0}article{max-width:none}body{font-size:11pt;line-height:1.7}h1{font-size:23pt}h2{font-size:17pt;break-after:avoid}h3{font-size:13pt;break-after:avoid}pre{white-space:pre-wrap;font-size:9pt}pre code{white-space:pre-wrap}.table-scroll{overflow:visible}th,td{min-width:0;font-size:9pt}a{color:#222}details{display:block}details>*{display:block}footer{display:none}}
+
+.mini-track{height:180px;position:relative;border-left:3px solid #77907d;margin:18px 0 8px;background:linear-gradient(#eef5ef,#fff)}.bird-dot{position:absolute;left:48%;width:18px;height:18px;border-radius:50%;background:#246547;transform:translate(-50%,-50%)}.pipe-label{position:absolute;left:8px;font-size:13px;color:#5b6570}.top-label{top:30%}.bottom-label{top:65%}.paper-figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:28px 0}.paper-figures figure{margin:0;border:1px solid #dce1e5;border-radius:7px;padding:9px;background:#fafafa}.paper-figures img{display:block;width:100%;height:auto}.paper-figures figcaption{font-size:13px;line-height:1.6;color:#5b6570;padding:8px 3px 2px}@media(max-width:760px){.paper-figures{grid-template-columns:1fr}}
+</style></head><body><div class="progress" aria-hidden="true"></div><header class="top"><strong>FanHua · WemiEnv 与 Flappy Bird</strong><div class="toolbar"><button id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="contents">目录</button><button data-size="-1" aria-label="缩小字号">A−</button><button data-size="1" aria-label="增大字号">A＋</button><button id="print">打印 / 保存 PDF</button></div></header><div class="layout"><nav id="contents" aria-label="章节目录"><h2>按过程阅读</h2><a href="#part-1">1. 从论文开始：研究对象是什么，为什么需要这个平台</a>
+<a href="#part-5">2. 读懂论文前需要的强化学习概念</a>
+<a href="#part-10">3. 平台结构：Python 怎样按到微信小游戏的按钮</a>
+<a href="#part-15">4. 论文中最需要记住的一点：游戏不会停下来等算法</a>
+<a href="#part-20">5. 论文怎样验证平台可用</a>
+<a href="#part-26">6. 从读论文到动手：先决定一轮实践要完成什么</a>
+<a href="#part-27">7. 环境准备：每个工具究竟负责什么</a>
+<a href="#part-32">8. 真正读懂 Flappy Bird 的观测、动作和奖励</a>
+<a href="#part-38">9. 第一次试跑：为什么先用随机动作和测速</a>
+<a href="#part-39">10. 模型结构：三个输入怎样变成“拍翅概率”</a>
+<a href="#part-44">11. PPO 为什么需要先判断“这次动作比预期好不好”</a>
+<a href="#part-50">12. PPO 的核心：鼓励有用动作，但一次别改得太猛</a>
+<a href="#part-58">13. 一轮训练的每一步，按代码顺序展开</a>
+<a href="#part-64">14. 参数从哪里来，每个值在控制什么</a>
+<a href="#part-67">15. 短程冒烟：先确认整条流程会工作</a>
+<a href="#part-68">16. 正式训练：33000 步的结果怎样一步步形成</a>
+<a href="#part-72">17. 曲线怎样画、怎样读，才能不被数字带偏</a>
+<a href="#part-78">18. 模型保存与演示：训练结束之后得到了什么</a>
+<a href="#part-82">19. 实际遇到的工程问题与本轮实现边界</a>
+<a href="#part-89">20. 本次结果与论文对齐到了哪一层</a>
+<a href="#part-90">21. 本次工作的完整逻辑</a>
+<a href="#part-91">22. 材料索引：每一项结论从哪里查</a>
+<a href="#part-95">23. 术语回查与计算自检</a></nav><article><h1 id="part-0">WemiEnv 论文学习与 Flappy Bird 单游戏训练</h1><div class="meta">从论文到一次 Flappy Bird PPO 训练 · 23 个章节 · 白底离线阅读<br><a href="WemiEnv_论文学习与FlappyBird单游戏训练.md">Markdown 原文</a><a href="wemienv_single_tools/assets/source_audit.json">原始记录复核 JSON</a>论文图片和源码链接需要保留 FanHua 目录结构。</div>
+<p>本次工作从阅读 WemiEnv 平台论文开始，随后选择其中的 Flappy Bird 环境，用 PyTorch 实现 PPO，完成一次单游戏训练。论文阅读关注平台怎样连接小游戏与强化学习算法；实际工作关注环境是否可用、策略怎样学习，以及训练记录能说明什么。</p>
+<p>训练于 2026 年 9 月 25 日完成。正式运行采集 33000 个环境步，执行 33 轮采样与更新，记录 401 个已结束回合。最后 20 个已结束训练回合的平均回报为 54140.82、平均长度为 782.2 步；最初 20 个回合对应为 -314.13、15.45 步。训练记录显示出明显的学习进展，局间表现仍有波动。</p>
+<p>本文只使用这次平台学习与单游戏 PPO 实验的材料。涉及的数值由原始 CSV 和检查点重新核对；教学例子会标注“示例”，与实际成绩分开。</p>
+
+<section class="lab" aria-labelledby="lab-title">
+<h2 id="lab-title">三个小实验：把 PPO 的几个数字算出来</h2>
+<p>这些演示只在浏览器里计算，不连接微信小游戏，也不会读取或修改模型。</p>
+<div class="tabs" aria-label="选择演示">
+<button type="button" data-panel="reward" aria-pressed="true">奖励位置</button>
+<button type="button" data-panel="clip" aria-pressed="false">PPO clip</button>
+<button type="button" data-panel="gae" aria-pressed="false">GAE 回报</button>
+</div>
+<div class="lab-panel" id="reward">
+<p>把上管道高度固定为 200、下管道顶部固定为 400，拖动小鸟的 y 坐标，观察客户端奖励公式。</p>
+<label for="bird-y">小鸟 y：<span id="bird-y-value" class="value">300</span></label>
+<input type="range" id="bird-y" min="0" max="600" value="300">
+<div class="mini-track"><span class="pipe-label top-label">上管道 200</span><span class="bird-dot" id="bird-dot"></span><span class="pipe-label bottom-label">下管道 400</span></div>
+<p id="reward-value" class="value"></p><p class="note">这里只演示未死亡分支；勾选死亡后，客户端直接返回 -10。</p>
+<label><input type="checkbox" id="dead"> 本步已自然死亡</label>
+</div>
+<div class="lab-panel" id="clip" hidden>
+<p>给定优势 A=2、ε=0.2，拖动新旧策略概率比率，观察裁剪前后目标。</p>
+<label for="ratio">ratio：<span id="ratio-value" class="value">1.00</span></label>
+<input type="range" id="ratio" min="0.5" max="1.8" step="0.01" value="1">
+<p id="clip-value" class="value"></p><p class="note">裁剪限制的是目标函数对继续改变概率的鼓励，不是把网络参数直接限制在某个百分比。</p>
+</div>
+<div class="lab-panel" id="gae" hidden>
+<p>固定三步奖励 1、1、-1，γ=0.99、λ=0.97，计算第一步的示例优势。</p>
+<p class="value">δ₂=-1.2，δ₁=0.798，δ₀=0.896</p>
+<p class="value">A₀ = δ₀ + γλδ₁ + (γλ)²δ₂ = <span id="gae-value"></span></p>
+<p class="note">示例中的 V 值取自正文演算，不是训练日志中的某个真实状态。</p>
+</div>
+</section>
+<div class="paper-figures" aria-label="论文图示">
+<figure><img src="wemienv_single_tools/assets/paper_page_4.png" alt="WemiEnv 论文第4页，展示平台总体架构与 Flappy Bird API 示例"><figcaption>论文 Fig.2 与 Table II：游戏、WebSocket、接口和智能体的连接关系。</figcaption></figure>
+<figure><img src="wemienv_single_tools/assets/paper_page_7.png" alt="WemiEnv 论文第7页，展示六个小游戏上的算法曲线"><figcaption>论文 Fig.5：六个任务上的基准算法曲线；Flappy Bird 位于右中图。</figcaption></figure>
+</div>
+<div class="paper-figures" aria-label="本次训练曲线">
+<figure><img src="../../flappybird_rl/figures/flappybird_epochs.png" alt="本次 Flappy Bird PPO 训练的轮级回报曲线"><figcaption>本地训练轮级曲线：横轴是累计环境步，纵轴是每轮近期回报均值。</figcaption></figure>
+<figure><img src="../../flappybird_rl/figures/flappybird_episodes.png" alt="本次 Flappy Bird PPO 训练的逐局回报曲线"><figcaption>本地训练逐局曲线：淡色为原始回合，另一条线为滑动平均。</figcaption></figure>
+</div>
+<h2 id="part-1">1. 从论文开始：研究对象是什么，为什么需要这个平台</h2>
+<h3 id="part-2">1.1 论文的基本信息</h3>
+<p>本地论文题为《WemiEnv: An Open-source Reinforcement Learning Platform for WeChat Mini-Games》，中文可理解为“面向微信小游戏的开源强化学习平台”。作者包括 Longxiang Shi、Qianchen Ding、Jingzhe Hou、Binbin Zhou、Canghong Jin、Ye Tao、Jinling Wei 和 Shijian Li。</p>
+<p>本地文件是 <a href="../../文献/Wemi_camera_ready.pdf">Wemi_camera_ready.pdf</a>，共 11 页。原项目 README 提供了 <a href="https://ieeexplore.ieee.org/document/10839048">IEEE Transactions on Games 论文入口</a>和<a href="https://github.com/Ada9io/WemiEnv">开源代码仓库</a>。本文页码均按这份 PDF 的实际页数定位。</p>
+<h3 id="part-3">1.2 作者首先面对的困难</h3>
+<p>强化学习需要一个可以反复练习、能反馈结果的环境。已有平台提供了 Atari、Doom、StarCraft 等任务，但每个平台的现成游戏集合、引擎和接入方式各有范围。微信小游戏种类多，开发门槛相对较低，又有现成的开发者工具，适合作为可扩展的任务来源。</p>
+<p>可是，一个能被人点击的小游戏，不能直接交给 Python 算法训练。算法需要明确知道：当前情况是什么、可以执行什么动作、动作之后得到什么奖励、这一局是否结束。还需要一条能持续交换这些信息的通道。</p>
+<p>例如，人玩 Flappy Bird 时用眼睛看画面、手指点击、自己判断撞没撞。程序要把这几件事明确化：用三个数字描述观测，用 0 或 1 表示是否拍翅，用 reward 表示反馈，用 done 表示游戏结束。</p>
+<h3 id="part-4">1.3 平台的贡献应怎样理解</h3>
+<p>WemiEnv 把微信小游戏接到一个统一的 Python 交互接口上，让研究者可以通过相似的 <code>reset()</code>、<code>step(action)</code> 方式使用不同游戏，并为接入新游戏提供客户端与服务端方法。</p>
+<p>它的主要贡献是环境平台和通信框架。论文里的 PPO、VPG、TRPO、DDPG、TD3 是用来验证平台可训练性的已有算法；WemiEnv 这个名字本身不是一种更新神经网络参数的新算法。</p>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">论文提供的内容</th><th scope="col">对使用者意味着什么</th><th scope="col">本次怎样使用</th>
+</tr></thead><tbody>
+<tr><td>Python 与 JavaScript 之间的通信</td><td>算法可以控制微信开发者工具中的游戏</td><td>通过本机端口 7891 收发消息</td></tr>
+<tr><td>Gym 风格环境接口</td><td>不同游戏有相似的重置与单步调用</td><td>对 Flappy Bird 封装现代返回值</td></tr>
+<tr><td>六个现成任务</td><td>有可以直接开始实践的小游戏</td><td>选择 Flappy Bird 完成一次训练</td></tr>
+<tr><td>新游戏接入方式</td><td>可以自行指定状态、动作、奖励和结束信号</td><td>本次先学习方法，不额外接新游戏</td></tr>
+<tr><td>算法与延迟实验</td><td>展示平台可训练，并分析实时通信影响</td><td>参考 PPO 设置，训练前检查速度</td></tr>
+</tbody></table></div>
+<h2 id="part-5">2. 读懂论文前需要的强化学习概念</h2>
+<h3 id="part-6">2.1 一次交互究竟发生什么</h3>
+<p>强化学习可以从一个不断重复的过程理解：观察情况，做一个选择，看发生什么，再根据经历改进选择方法。</p>
+<pre><code>当前观测 → 策略决定动作 → 游戏执行 → 下一观测、奖励、结束标记
+     ↑                                                 │
+     └──────────────── 继续下一步 ─────────────────────┘</code></pre>
+<p>在本次任务中，“做选择”的是 actor，“执行并反馈”的是微信小游戏。训练程序把这些经历整理起来，计算哪种行为值得增加概率，再修改网络参数。</p>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">名称</th><th scope="col">大白话</th><th scope="col">Flappy Bird 中的例子</th>
+</tr></thead><tbody>
+<tr><td>智能体 agent</td><td>负责做决定的一方</td><td>训练中的策略及学习程序</td></tr>
+<tr><td>环境 environment</td><td>动作发生作用的地方</td><td>微信开发者工具中的小游戏</td></tr>
+<tr><td>观测 observation</td><td>程序这一步能收到的信息</td><td>鸟的位置与两项管道信息</td></tr>
+<tr><td>动作 action</td><td>当前允许作出的选择</td><td>0 不拍翅，1 拍翅</td></tr>
+<tr><td>奖励 reward</td><td>这一步的即时反馈</td><td>距离管道上下边界的奖励或死亡惩罚</td></tr>
+<tr><td>策略 policy</td><td>遇到某种情况怎样选择</td><td>在该观测下拍翅的概率是多少</td></tr>
+<tr><td>回合 episode</td><td>从重置到本局结束的经历</td><td>一局游戏，或触及人为步数上限的一段游戏</td></tr>
+<tr><td>回报 return</td><td>多步奖励的累计</td><td>这一局每一步 reward 加起来</td></tr>
+<tr><td>参数 parameter</td><td>网络里面会被训练修改的数字</td><td>线性层的权重矩阵和偏置</td></tr>
+</tbody></table></div>
+<p>奖励与回报的区别很容易忽略。若一局三步奖励分别是 10、20、-10，本局未折扣回报为 20。每一步的 10 或 -10 是即时奖励，20 是整段经历的汇总。这是计算示例。</p>
+<h3 id="part-7">2.2 论文里的 MDP 用来表达什么</h3>
+<p>MDP 是马尔可夫决策过程，用一组概念描述“状态怎样在动作下变化，以及怎样评价行为”：状态集合 S、动作集合 A、状态转移 P、奖励 R、折扣因子 γ。</p>
+<p>状态可以理解为当前世界的描述，转移是世界下一步怎样变化，奖励是反馈规则。策略根据观测选动作，目标是让长期累计收益更高。P 不要求人为写出精确公式，小游戏引擎本身就在实现状态变化。</p>
+<p>“马尔可夫”的直观含义是：若状态信息足够，给定当前状态与动作，就不必再查所有过去经历才能描述下一步的分布。实际给模型的观测可能只包含状态的一部分。本项目只输入三个数，没有把速度、管道横坐标等内部量全部发来，因此不应未经检验就断言它是完整状态。</p>
+<h3 id="part-8">2.3 为什么有折扣因子</h3>
+<p>γ 用来控制未来奖励在当前决策中的权重。本次 γ=0.99。例如三步奖励 10、20、-10，从第一步看的折扣回报为：</p>
+<pre><code>G = 10 + 0.99×20 + 0.99²×(-10) = 19.999</code></pre>
+<p>较远奖励会乘更多次 γ。γ 越接近 1，越重视更远的结果。这里的折扣回报服务于训练估计；日志中的 <code>episode_return</code> 是实际一局奖励直接求和，不做折扣。</p>
+<h3 id="part-9">2.4 环境步、回合和训练轮是三种计数</h3>
+<p>环境步：发出一次动作并得到一次反馈。回合：游戏从重置到结束。训练轮：本地程序先采集一批数据，再做一次批量优化流程。</p>
+<p>本次每轮采样 1000 步，一轮中可能结束几十局，也可能只结束一两局；一个长回合也可以跨越多轮。33 轮意味着 33 批采样与更新，不意味着只玩了 33 局，也不意味着只做了 33 次梯度下降。</p>
+<h2 id="part-10">3. 平台结构：Python 怎样按到微信小游戏的按钮</h2>
+<h3 id="part-11">3.1 论文的三部分结构</h3>
+<p>论文第 III 节把系统拆成 WebSocket 客户端、WebSocket 服务端和环境接口。理解它们时，可以沿着数据实际经过的路线看。</p>
+<pre><code>PyTorch 策略
+     │ 接收观测，决定动作
+     ▼
+Python 环境接口：reset / step
+     │ 把动作封装成消息，解析游戏反馈
+     ▼
+Python WebSocket 服务端
+     ↕ 本机持久双向连接
+JavaScript WebSocket 客户端
+     │ 操作原小游戏，读取内部变量
+     ▼
+微信开发者工具中的 Flappy Bird</code></pre>
+<p>WebSocket 是保持连接、允许双方持续发送消息的通信协议。它适合这种“发动作、收反馈、马上发下一步”的交互。服务器在这里负责提供连接入口，并不等于需要租一台云服务器；本次 Python 和游戏都在同一台电脑上运行。</p>
+<h3 id="part-12">3.2 为什么需要环境接口这一层</h3>
+<p>PPO 应该关心观测、动作、奖励，而不必每一步自己拼 JSON、监听网络、查 JavaScript 变量。环境接口把这些细节包起来，让训练代码可以写成：</p>
+<pre><code>obs, info = env.reset()
+next_obs, reward, terminated, truncated, info = env.step(action)</code></pre>
+<p>API 就是程序约定怎样调用另一个程序。<code>reset</code> 和 <code>step</code> 是两个最核心的接口；观测与奖励的含义则由具体游戏决定。</p>
+<h3 id="part-13">3.3 一条动作消息与一条反馈消息</h3>
+<p>下面是格式示例，数值仅用于说明：</p>
+<pre><code>发送到游戏：{&quot;action&quot;: 1, &quot;restart&quot;: false}
+游戏返回：  {&quot;obs&quot;: [300, 400, 200], &quot;reward&quot;: 100, &quot;done&quot;: false}</code></pre>
+<p>JSON 是一种用文字表达结构化数据的格式。<code>action=1</code> 请求拍翅，<code>restart=false</code> 表示正常执行动作。返回的 obs 是观测列表，reward 是反馈，done 为 false 表示游戏未自然结束。</p>
+<p>重置发送 <code>{&quot;action&quot;:3,&quot;restart&quot;:true}</code>。3 是协议中用于重置的控制值，不在策略允许的两按钮集合内。网络仍只输出 0 或 1。</p>
+<h3 id="part-14">3.4 创建服务端与点击编译的先后顺序</h3>
+<p>Python 先创建服务端，监听默认端口 7891。小游戏启动后，通过 <code>ws://localhost:7891</code> 主动连接该服务端。</p>
+<p>端口相当于本机程序接收连接的入口编号；<code>localhost</code> 指本机。Python 代码默认绑定 <code>0.0.0.0</code>，表示监听本机各接口，不是要求把 <code>0.0.0.0</code> 填成小游戏连接目标。</p>
+<p>因此实际操作是先启动 Python，再在开发者工具中点击编译。Python 打印“等待客户端”时是在等待连接，不是已经开始学习。脚本重新启动后往往需要重新编译，使小游戏重建连接。</p>
+<h2 id="part-15">4. 论文中最需要记住的一点：游戏不会停下来等算法</h2>
+<h3 id="part-16">4.1 实时环境与逐步暂停环境的差别</h3>
+<p>有些环境只有调用 <code>step()</code> 才向前走；WemiEnv 中的实时小游戏则在自己的计时器中运行。Python 计算动作、更新网络或网络传输时，小鸟可能仍在下落。</p>
+<p>这意味着同样一个动作，早到和晚到可能导致不同结果。算法训练不仅受“选对了什么”影响，也受“什么时候执行”影响。论文第 III-B 节及 Fig.3 专门说明了这个时间关系。</p>
+<h3 id="part-17">4.2 本地客户端实际怎样计时</h3>
+<p>原 Flappy Bird 的游戏更新使用约 40 ms 的计时周期，动作收到后约 100 ms 再发送反馈。100 ms 等于 0.1 秒。</p>
+<p>所以即使消息几乎瞬间送达，一次环境调用也通常不止几毫秒。100 ms 反馈间隔意味着理想情况下约每秒 10 次反馈，实际还受渲染、轮询、计算和重置影响。</p>
+<p>代码中这一动作路径大致为：收到动作 1 → 小鸟立即向上移动 → 游戏自己的计时器继续推进 → 约 100 ms 后读取新观测与奖励并回传。动作 0 不主动拍翅，但游戏照常下落和移动管道。</p>
+<h3 id="part-18">4.3 论文的 2 ms 与本地每秒约 9 步为什么不矛盾</h3>
+<p>论文 Table IV 报告 Flappy Bird 的本机通信延迟约 2 ms，局域网远程约 5 ms。它讨论的是其设置下的通信延迟；本次客户端代码里额外可见 100 ms 的反馈等待。</p>
+<p>通信延迟、动作到反馈的总等待时间和完整训练吞吐是不同指标。不能用 1000÷2=500，声称本地每秒必然能训练 500 步。应实测整个循环，记录到底测量哪一段。</p>
+<h3 id="part-19">4.4 批量更新时也有时间成本</h3>
+<p>本地 PPO 每采集 1000 步后集中做多次梯度更新。这段时间游戏并未被代码显式暂停，当前回合若还在进行，可能继续演化。因此真实时间是实验条件的一部分。</p>
+<p>这条限制在本轮仍存在。训练回报明显提高不等于时间调度已完全解决。正式记录只说明在这台机器和该代码路径上得到了什么结果。</p>
+<h2 id="part-20">5. 论文怎样验证平台可用</h2>
+<h3 id="part-21">5.1 六个初始任务展示了什么</h3>
+<p>论文提供 Space Fighter、Flip、2048、Flappy Bird、Timberman、Snake。它们用于展示同一平台能接入不同类型的游戏，不要求使用者一次训练全部任务。</p>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">游戏</th><th scope="col">默认观测的概念</th><th scope="col">动作类型</th><th scope="col">论文用哪些算法作基准</th>
+</tr></thead><tbody>
+<tr><td>Space Fighter</td><td>飞机与敌人位置等</td><td>连续</td><td>DDPG、TD3、PPO</td></tr>
+<tr><td>Flip</td><td>瓶子与下一平台距离</td><td>连续</td><td>DDPG、TD3、PPO</td></tr>
+<tr><td>2048</td><td>4×4 网格</td><td>离散四方向</td><td>VPG、PPO、TRPO</td></tr>
+<tr><td>Flappy Bird</td><td>鸟与最近管道相关信息</td><td>离散两按钮</td><td>VPG、PPO、TRPO</td></tr>
+<tr><td>Timberman</td><td>树枝位置/方向</td><td>离散两方向</td><td>VPG、PPO、TRPO</td></tr>
+<tr><td>Snake</td><td>蛇与食物位置网格</td><td>离散四方向</td><td>VPG、PPO、TRPO</td></tr>
+</tbody></table></div>
+<p>离散动作是从有限选项中选一个，例如跳或不跳；连续动作是输出一个实数或向量，例如力度或移动距离。动作类型不同，会影响策略输出分布和适用算法实现。</p>
+<h3 id="part-22">5.2 三个研究问题</h3>
+<p>论文第 IV 节列出三个研究问题：RQ1，已有深度强化学习算法在这些任务上表现怎样；RQ2，各任务的通信延迟怎样；RQ3，额外延迟对实时游戏训练有什么影响。</p>
+<p>对应实验分别是六任务算法学习曲线、通信延迟测量，以及对实时游戏人为加入延迟再训练。三组实验各回答一个问题，不能用“游戏能连上”代替“策略能学会”，也不能用“策略能学会”代替“延迟没有影响”。</p>
+<h3 id="part-23">5.3 Fig.5 应该怎样读</h3>
+<p>横轴是累计环境交互次数，纵轴为每回合累计表现指标。每种算法运行五次，曲线汇总平均表现，阴影展示多次运行的波动；正文将该阴影描述为 variance。不能把某一条曲线当成单次运行的完整轨迹。</p>
+<p>Flappy Bird 在 Fig.5(d) 中比较 PPO、VPG、TRPO。可以观察上升速度、后期水平与波动。论文报告 PPO 在多项任务上有较好表现，因此本次选 PPO 作为第一种实现；这不构成它在任何设置下都最好的证明。</p>
+<h3 id="part-24">5.4 Fig.6 的延迟实验</h3>
+<p>论文在 Space Fighter 与 Flappy Bird 上用 PPO，比较无人工额外延迟及额外 10、20、50、100 ms 的设置。结果显示延迟增加会影响学习，Flappy Bird 对额外延迟尤其敏感。</p>
+<p>从论文带到实践中的做法是：先保证连接和观测正确，再测真实速度，避免直接把理想吞吐当预算。本文没有额外执行一组延迟扫描实验。</p>
+<h3 id="part-25">5.5 平台仍有哪些限制</h3>
+<p>小游戏需要运行在微信开发者工具模拟器中；论文提出移动端版本作为未来工作。实时运行也让机器负载、网络与渲染调度进入实验条件。</p>
+<p>接入一个新游戏还需要阅读源码，明确观测、动作、奖励和结束条件，不能认为任意微信小游戏都可以不修改接口就自动训练。默认低维观测也不等于智能体已经具备直接看屏幕图像的能力。</p>
+<h2 id="part-26">6. 从读论文到动手：先决定一轮实践要完成什么</h2>
+<p>这次实践的范围定为“把 Flappy Bird 接通，用 PPO 完成一轮训练并保存可检查的结果”。这样可以把时间集中在一条完整链路上：接口、采样、算法、记录、曲线和模型加载。</p>
+<p>Flappy Bird 适合作为起步任务的实际原因是：动作只有 0 和 1，观测只有三个数，客户端能频繁回传距离奖励，现有实现的一次反馈等待约 100 ms。它便于在有限时间内获得较多交互数据，也容易直接看出“有没有拍翅、有没有长时间维持在间隙附近”。</p>
+<p>PPO 的选择依据是论文离散任务中包含 PPO，并报告了可参考的配置；同时 PPO 的基本循环是采集当前策略数据、计算优势、做受约束的更新，便于学习和记录。本轮只实现这一种算法，没有完成 VPG 与 TRPO 的对照。</p>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">实践阶段</th><th scope="col">当时要回答的问题</th><th scope="col">操作</th><th scope="col">进入下一步的条件</th>
+</tr></thead><tbody>
+<tr><td>梳理论文与代码</td><td>平台到底怎样连接游戏</td><td>对照接口与客户端变量</td><td>能说明状态、动作、奖励从哪里来</td></tr>
+<tr><td>环境准备</td><td>Python 和微信项目是否就绪</td><td>选择解释器、导入项目、检查依赖</td><td>可以启动监听并建立连接</td></tr>
+<tr><td>通道检查与测速</td><td>消息能否往返、速度怎样</td><td>随机动作试跑</td><td>观测变化、奖励有效、死亡后可重置</td></tr>
+<tr><td>短程冒烟</td><td>学习流程有没有明显错误</td><td>小批采样与 PPO 更新</td><td>CSV、模型和有限损失正常产生</td></tr>
+<tr><td>正式训练</td><td>策略是否逐渐学到有效行为</td><td>1000 步一轮，约一小时预算</td><td>完整保存训练记录和权重</td></tr>
+<tr><td>结果分析</td><td>改善体现在哪里、证据有什么限制</td><td>复算日志、画曲线、检查模型</td><td>结论与记录一一对应</td></tr>
+</tbody></table></div>
+<p>这里“进入下一步的条件”是对该流程的检查逻辑，不表示历史记录里存在一个自动审核系统。实际由脚本输出、CSV、人工观察与后续复核完成。</p>
+<h2 id="part-27">7. 环境准备：每个工具究竟负责什么</h2>
+<h3 id="part-28">7.1 Python 环境与 VS Code</h3>
+<p>使用 conda 环境 <code>rl</code> 隔离本项目的 Python 与依赖。激活环境后，终端里的 python 应指向该环境；VS Code 还要选择同一个解释器，否则终端和编辑器可能使用不同的包。</p>
+<p>激活只是切换软件环境，不会创建模型、修改权重或开始游戏。<code>conda activate rl</code> 本身不是训练命令。</p>
+<p>记录中的 Python 为 3.12.14。本轮 PPO 类默认 <code>device=&quot;cpu&quot;</code>，实际训练代码没有将模型切换到 GPU。GPU 不是完成这个三维输入、小型全连接网络任务的前提。</p>
+<h3 id="part-29">7.2 依赖的职责要分清</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">工具或库</th><th scope="col">本轮用途</th><th scope="col">容易混淆之处</th>
+</tr></thead><tbody>
+<tr><td>微信开发者工具</td><td>运行小游戏并显示画面</td><td>它没有执行 PPO 梯度更新</td></tr>
+<tr><td>WemiEnv 游戏与协议</td><td>提供观测、执行动作、返回反馈</td><td>平台和算法是两个层次</td></tr>
+<tr><td>PyTorch</td><td>构建 actor/critic、自动求导、Adam 优化</td><td>真正修改网络参数发生在这里</td></tr>
+<tr><td>Gymnasium</td><td>声明空间和提供环境 API 形式</td><td>本地旧单游戏封装确实使用它，与 PyTorch 可以配合</td></tr>
+<tr><td>NumPy</td><td>存储采样数组、计算 GAE 等</td><td>数组计算不等于网络学习</td></tr>
+<tr><td>websocket-server</td><td>Python 端通信</td><td>网络连上不等于学会游戏</td></tr>
+<tr><td>Matplotlib</td><td>读取日志、绘制训练曲线</td><td>画图不改变模型</td></tr>
+<tr><td>CSV</td><td>保存表格形式的训练记录</td><td>它不是模型权重文件</td></tr>
+</tbody></table></div>
+<p>工作区自检中有 TensorFlow 的安装记录，但本轮 PPO 源码使用 PyTorch，不能因环境里装了 TensorFlow 就把算法说成 TensorFlow 实现。同样，Gymnasium 是接口库，PyTorch 是学习框架，不属于互相替代的同类工具。</p>
+<h3 id="part-30">7.3 微信项目准备</h3>
+<p>打开原 <code>WemiEnv/vchat_minigame/vchat_Flappybird</code> 项目，确认配置的是这个游戏。在本地调试设置中允许访问本地 WebSocket；原记录要求勾选“不校验合法域名、web-view、TLS 版本以及 HTTPS 证书”等本地调试选项。</p>
+<p>Python 与客户端端口要一致。同一时刻只保留目标游戏的连接窗口，避免多个脚本或小游戏争用同一服务入口。启动 Python 后，再编译该游戏并保持模拟器运行。</p>
+<h3 id="part-31">7.4 本地封装对原接口做了什么</h3>
+<p><code>flappybird_rl/envs/flappybird_env.py</code> 基于原 Python 接口改写，保留客户端动作映射，主要加了三项处理：现代返回值、观测除以 600、用短暂 sleep 代替忙等。</p>
+<p>忙等是“没有消息时反复什么也不做地循环”，可能占满 CPU 核。短暂让出 CPU 后再检查消息，减少空转。等待连接时 sleep 0.01 秒，等待反馈轮询时 sleep 0.0005 秒；它们与人为每步再等待一秒是不同的。</p>
+<p>包装器还设置最长等待响应 30 秒和训练单局上限 5000 步。连接建立前的等待则没有同样的显式超时。没有客户端时看起来静止，需要先检查连接流程，不能判断为 PPO 卡住。</p>
+<h2 id="part-32">8. 真正读懂 Flappy Bird 的观测、动作和奖励</h2>
+<h3 id="part-33">8.1 模型看到的三个数</h3>
+<p>客户端 <code>lib/wxbird.js</code> 实际发送：</p>
+<pre><code>obs = [bird.by, down_pipe.py, up_pipe.pheight]
+
+bird.by          小鸟在画布中的纵坐标
+down_pipe.py     下管道顶部的纵坐标
+up_pipe.pheight  上管道的高度</code></pre>
+<p>画布纵坐标通常向下增加。因此鸟的 y 变小表示往上，不要把 y 大理解成“飞得高”。</p>
+<p>模型没有直接读取整张截图。三项观测来自游戏内部变量，输入网络前做 <code>/600</code>：例如 <code>[300,400,200]</code> 变成 <code>[0.5,0.6667,0.3333]</code>。归一化让输入数量级更适合小网络计算，避免网络从一开始就在不同尺度上艰难调整。</p>
+<p>这里没有奖励除以 100 的处理，训练直接使用客户端返回的原始 reward。仅观测做了归一化，不能把观测缩放与奖励缩放混为一谈。</p>
+<h3 id="part-34">8.2 动作 1 怎样让鸟上升</h3>
+<p>动作 0 不主动拍翅，动作 1 调用客户端的拍翅逻辑。Socket 路径中拍翅将 <code>bird.by</code> 减少 60，最低限制在 0。小游戏物理更新照常继续。</p>
+<p>因此动作不是“飞到某个 y”，也不是输出一个连续力度；策略只选本次拍不拍翅。最终需要通过一连串适当时机的选择，形成能够维持高度的行为。</p>
+<h3 id="part-35">8.3 密集奖励的精确含义</h3>
+<p>设 <code>y=bird.by</code>，<code>u=up_pipe.pheight</code>，<code>d=down_pipe.py</code>。客户端奖励逻辑大致为：</p>
+<pre><code>若游戏已结束：reward = -10
+若 u &lt; y &lt; d：reward = min(y-u, d-y)
+若 y &lt; u：reward = y-u
+若 y &gt; d：reward = d-y</code></pre>
+<p>处在上下管道间隙内，离最近边界越远，奖励越大；超出间隙时为负距离。等于边界时这段客户端分支没有显式赋值，属于实现边界细节，不能把上面概括写成比源码更完备的规则。</p>
+<p>比如间隙上边界 200、下边界 400，鸟在 y=300 时奖励为 100；y=220 时为 20；y=450 时为 -50；已死亡时为 -10。这些是按公式构造的教学例子。</p>
+<p>这种反馈叫密集奖励，因为很多非终止步骤都有具体数值。模型不用等穿过一根管道才收到信号，能更早区分“靠近间隙中间”与“离开间隙”。但这是设计的训练目标，未与所有可能的奖励设计作过比较。</p>
+<h3 id="part-36">8.4 奖励不是过管分数</h3>
+<p>客户端内部的 <code>score</code> 在穿过管道时增加，但 Socket 消息只发 obs、reward、done。Python 的回报把各步距离奖励累加，因而可能达到几万甚至十几万。</p>
+<p>所以“最后 20 局平均回报 54140.82”不能写成“平均通过 54140 根管道”。大回报往往同时受生存时间和位置质量影响，要连同步数读。</p>
+<h3 id="part-37">8.5 自然结束与人为截断</h3>
+<p><code>terminated</code> 来自客户端 done，表示游戏自然死亡。<code>truncated</code> 在达到包装器单局步数上限时置真，表示预算要求停止，即使游戏本来还能继续。</p>
+<p>本地训练日志没有分别保存这两个标记，最终只能直接读到每个已结束回合的长度与回报。401 个回合的最大长度是 2327 步，低于 5000 步上限，没有看到达到该步数上限的已结束回合。</p>
+<p>算法在采样批次结束而游戏未死时，会用 critic 估计后续收益；本轮 1000 步批次边界本身不会重置游戏。上限触发后的处理还有实现限制，第 19 节会说明。</p>
+<h2 id="part-38">9. 第一次试跑：为什么先用随机动作和测速</h2>
+<p>训练前先随机按 0 或 1，可以把“网络没学好”这个因素暂时拿掉。只检查：消息有没有回来，观测是否变化，动作是否影响游戏，死亡后重置能否回到初始状态。</p>
+<p>随机试跑不优化网络。短命也正常：随机每次拍翅的时机通常不合适。它的作用是验证接口和估计数据获取速度，而不是争取高分。</p>
+<p>原 README 与实验笔记记录 Flappy Bird 测速约 8.47 步/秒。现有目录中没有保留该次测速完整原始输出，因此本文把它标作历史笔记值；正式训练 CSV 可独立复算的整段吞吐约为 8.93 步/秒。</p>
+<p>按 8.47 步/秒估算，一小时约 30492 步。这个量级支持把正式采样批大小设置为 1000，而不是一批过大、更新轮次太少。预算是在了解环境速度后安排的，不是从论文某个最终分数反推出来。</p>
+<p>实测吞吐还会随策略变化：活得更久意味着重置次数减少，CPU 负载和开发者工具状态也可能变化。所以训练前测速是预算参考，不保证整小时恒速。</p>
+<h2 id="part-39">10. 模型结构：三个输入怎样变成“拍翅概率”</h2>
+<h3 id="part-40">10.1 actor 与 critic 各自学什么</h3>
+<p>actor 是策略网络，负责选择动作。critic 是价值网络，输出 V(s)，估计从当前观测出发按当前策略继续玩，预计还能获得多少折扣收益。</p>
+<pre><code>actor：3 个观测数 → 64 个隐藏特征 → 64 个隐藏特征 → 2 个动作分数
+critic：3 个观测数 → 64 个隐藏特征 → 64 个隐藏特征 → 1 个价值估计</code></pre>
+<p>两个网络各有两个 64 单元的隐藏层，隐藏层激活函数为 ReLU，输出层不额外激活。它们是两套不同参数的函数；critic 不直接代替 actor 按按钮。</p>
+<p>检查点中 actor 有 4546 个参数，critic 有 4481 个参数，共 9027 个。参数包括矩阵和偏置，不应把两个网络笼统算作“5000 个参数”。</p>
+<h3 id="part-41">10.2 神经网络怎样做一次计算</h3>
+<p>单个线性层写成 <code>h = Wx+b</code>。x 是输入数列，W 决定每个输入如何组合，b 给整体平移。ReLU 把负数截成 0，让多层网络可以表达更复杂的关系。</p>
+<p>训练开始时权重随机初始化，因此还不会有可靠决策。训练不断微调这些数，逐渐使不同观测对应更合适的动作分布。</p>
+<p>“隐藏特征”不需要逐个人为定义成鸟距某边界多少，而是网络计算出来的中间数字。因为输入很小，本轮使用全连接网络，没有卷积网络，也没有通过图像识别提取鸟和管道。</p>
+<h3 id="part-42">10.3 logits、softmax 与随机采样</h3>
+<p>actor 的两个原始分数叫 logits。Categorical 分布把它们转换为两个动作的概率。示例分数 <code>[0,1]</code> 会得到约 <code>[0.269,0.731]</code>，即动作 1 更可能被选到。</p>
+<p>训练时按概率抽样，保留探索：即使某动作当前概率小，也可能试一次。模型同时记录被选动作的 log 概率，供 PPO 更新计算新旧比率。</p>
+<p>确定性演示则选择分数更大的动作，不随机抽样。它能展示固定策略习惯，但与训练中的采样行为不是同一个决策规则。</p>
+<h3 id="part-43">10.4 论文网络表述与本地实现需要区分</h3>
+<p>论文第 8 页写 VPG/PPO/TRPO 的策略与价值网络使用 three layers、each with 64 neurons。本地源码与保存权重明确是“两个 64 单元隐藏层，加一个任务维数输出层”。</p>
+<p>论文正文没有在这一段给出逐层尺寸列表，不能仅凭“三层”这个词就断言本地与论文网络完全一致。本文明确报告实际 <code>3→64→64→2/1</code>，将其视为参考论文设置的本地实现，不使用“全部细节严格一致”的说法。</p>
+<h2 id="part-44">11. PPO 为什么需要先判断“这次动作比预期好不好”</h2>
+<h3 id="part-45">11.1 从直接奖励走向优势</h3>
+<p>如果某一步拿到 50 分，是否应该增加这次动作的概率？单看 50 不够。在容易拿到 100 的状态下，50 可能表现差；在预计要扣分的状态下，50 可能表现好。</p>
+<p>优势 advantage 衡量某次动作的结果比当前基准好多少。基准由 critic 的 V(s) 估计。因此 actor 学的是“比预期更好就更愿意做，比预期差就减少”，而不只是见到正奖励就无条件鼓励。</p>
+<p>长期收益也重要。一次拍翅可能眼前奖励不高，却避免稍后落地；只看单步奖励会丢掉这个影响。</p>
+<h3 id="part-46">11.2 一步 TD 误差怎样计算</h3>
+<p>本轮先计算：</p>
+<pre><code>δ_t = r_t + γ×V(s_{t+1}) - V(s_t)</code></pre>
+<p>δ 叫 TD 误差，可以理解为“实际一步反馈加后续估计，比原来的预计多多少”。如果本步自然终止，后续价值用 0。</p>
+<p>示例：当前 V=40，收到奖励 5，下一状态 V=50，γ=0.99，则 δ=5+0.99×50-40=14.5，是比预计更好的信号。若本步死亡且奖励 -10，则 δ=-10-40=-50。</p>
+<p>这里 V 是折扣价值预测，不是剩余过管数量。δ 也不是程序报错信息，而是训练中的一个数。</p>
+<h3 id="part-47">11.3 GAE 怎样把附近多步的信息结合起来</h3>
+<p>GAE 是 Generalized Advantage Estimation，广义优势估计。它把接下来一段的 TD 误差按权重积累，而不是只用一步：</p>
+<pre><code>A_t = δ_t + γλδ_{t+1} + (γλ)²δ_{t+2} + …</code></pre>
+<p>本轮 γ=0.99、λ=0.97，所以 γλ=0.9603。未来几步的反馈会影响现在的优势，较远处的影响逐步减弱。</p>
+<p>λ 可理解为“愿意把多长一段的误差信息拿来综合”。较小更依赖近处估计，较大更多综合较长轨迹，涉及估计偏差与波动的权衡。0.97 来自论文采用的设置，本轮没有重新搜索 λ。</p>
+<p>实现从一批轨迹末尾向前递推：</p>
+<pre><code>若这一条自然终止：next_value=0，next_advantage=0
+否则读取下一步 value 和已计算的后续 advantage
+delta = reward + gamma×next_value - value
+advantage = delta + gamma×lambda×next_advantage</code></pre>
+<p>自然终止会切断递推，避免把下一局的奖励算进上一局。采样批结束但当前局没死时，用最后观测的 V 作估计，这叫 bootstrap，即用价值网络补上还没观察到的未来。</p>
+<h3 id="part-48">11.4 一组从头算到尾的 GAE 示例</h3>
+<p>假设三步奖励 <code>[1,1,-1]</code>，三步 V 估计 <code>[0.5,0.4,0.2]</code>，第三步自然终止。采用本轮 γ、λ：</p>
+<pre><code>最后一步：δ2 = -1 - 0.2 = -1.2
+          A2 = -1.2
+前一步：  δ1 = 1 + 0.99×0.2 - 0.4 = 0.798
+          A1 = 0.798 + 0.9603×(-1.2) = -0.35436
+第一步：  δ0 = 1 + 0.99×0.4 - 0.5 = 0.896
+          A0 = 0.896 + 0.9603×(-0.35436) ≈ 0.55571</code></pre>
+<p>这说明一步奖励为正，优势也可能为负，因为后面的结果会影响评价。上述数字只是算法演算，不是原始游戏片段。</p>
+<p>critic 训练目标使用 <code>ret = advantage + value</code>，是 GAE 对应的 λ-return 目标，不必等同于整局精确 MC 回报。</p>
+<h3 id="part-49">11.5 为什么还要标准化优势</h3>
+<p>采样后，程序把这一批优势减去均值，再除以标准差加很小的防零项。这样让 actor 更新面对的信号尺度较稳定。</p>
+<p>标准化不改变游戏奖励，也不会把高回报日志改成小数字；critic 的目标仍保留原价值尺度。标准化后的正负表示相对于这一批的平均水平，不能与原始优势逐项当成完全相同的正负判断。</p>
+<h2 id="part-50">12. PPO 的核心：鼓励有用动作，但一次别改得太猛</h2>
+<h3 id="part-51">12.1 为什么更新幅度需要控制</h3>
+<p>每批数据都是用采样时的旧策略得到的。之后若反复优化，策略可能离采样策略越来越远，旧数据就不再可靠反映新策略会遇到什么。一个原本较好的策略也可能因一次大改而变差。</p>
+<p>PPO 的全称是 Proximal Policy Optimization，通常译为近端策略优化。“近端”想表达每轮更新尽量不要离原策略过远，但它不是策略距离的无条件数学硬保证。</p>
+<h3 id="part-52">12.2 新旧概率比率是什么</h3>
+<p>对这批记录中的某个动作，计算它在新策略和旧策略下的概率比率：</p>
+<pre><code>ratio = 新策略选择该动作的概率 / 采样时旧策略选择该动作的概率
+      = exp(logp_new - logp_old)</code></pre>
+<p>示例：旧策略拍翅概率 0.4，新策略 0.5，则 ratio=1.25，表示该动作概率相对增大 25%。若新概率 0.3，比率是 0.75。</p>
+<p>logp 是概率的对数，exp 是其逆运算。用对数相减再取 exp，便于计算。代码保存旧 logp，是为了在多次更新中始终知道同一批数据的原采样概率。</p>
+<h3 id="part-53">12.3 clip ε=0.2 怎样起作用</h3>
+<p>PPO-Clip 的目标用下面两个量中较小者：</p>
+<pre><code>ratio × advantage
+clip(ratio, 0.8, 1.2) × advantage</code></pre>
+<p>clip 就是把数限制在指定区间内；整个目标会根据优势正负产生不同效果。</p>
+<p>如果优势为正，希望提高这次动作概率。例如 A=2、ratio=1.5，未裁剪贡献是 3，裁剪后为 2.4，目标取 2.4。继续把这个动作概率推得更高，不再从这一项获得额外鼓励。</p>
+<p>如果优势为负，希望降低它的概率。例如 A=-2、ratio=0.5，未裁剪贡献是 -1，裁剪后是 -1.6，目标取 -1.6。已经减少足够多后，不再鼓励继续大幅减少。</p>
+<p>若变化方向反而更糟，目标仍会惩罚它。比如 A=-2、ratio=1.5，取 min(-3,-2.4)=-3，而不是用裁剪替错误方向“免罚”。</p>
+<p>这里限制的是优化目标的激励，不是把网络输出的所有概率强行锁在旧值±20%。不能把 clip 解释为“每个参数最多变化 20%”，也不能保证实际所有动作概率比率都不超过边界。</p>
+<h3 id="part-54">12.4 为什么代码前面还有一个负号</h3>
+<p>PPO 想最大化目标，而 PyTorch 优化器通常按最小化损失使用。因此 actor 损失写成上述目标取平均后加负号：</p>
+<pre><code>L_policy = -mean[min(ratio×A, clip(ratio,1-ε,1+ε)×A)]</code></pre>
+<p>把负目标尽量变小，相当于把原目标变大。训练损失的数值不能直接当作游戏得分，最后几轮 policy loss 接近 0 也不必然表示不会玩。</p>
+<h3 id="part-55">12.5 KL 早停再检查一次策略变化</h3>
+<p>本地代码还估计新旧策略差异：<code>mean(logp_old-logp_new)</code>，把它记为 kl。KL 是衡量两个概率分布差异的常用概念；这里用有限动作样本近似，可能偶尔出现小负值，不能把它当作精确 KL 理应始终非负的全量计算。</p>
+<p><code>target_kl=0.01</code>，若估计值超过 <code>1.5×0.01=0.015</code>，停止该批剩余 actor 更新。critic 的更新继续进行。它是在一次步进后检查是否停止后续更新，不能把它说成已执行的大步会被回滚。</p>
+<h3 id="part-56">12.6 critic 的更新目标</h3>
+<p>critic 通过均方误差 MSE 学习逼近 GAE 构造的 ret：</p>
+<pre><code>L_value = mean[(V(s)-ret)²]</code></pre>
+<p>预测错得越远，平方惩罚越大。原奖励是距离量，价值目标可能很大，所以 v_loss 达到较大数值并不单独证明算法坏了；也不能仅因尺度大就认定没有问题，应结合回报、趋势、有限性与实际行为检查。</p>
+<p>本轮没有单独添加熵奖励项。entropy 只是日志统计，不能把记录了 entropy 说成损失里显式做了熵正则。</p>
+<h3 id="part-57">12.7 反向传播和 Adam 怎样把损失变成参数改变</h3>
+<p>前向计算得到动作分数和损失；反向传播计算每个参数对损失的梯度；Adam 使用这些梯度及其累积统计调整参数。</p>
+<p>梯度可以理解为局部的改动方向提示：这个数稍微增大或减小，损失倾向怎样变化。学习率控制步子大小。Adam 的实际步进还结合历史统计，所以不能用一个固定乘法精确还原所有参数变化。</p>
+<p>actor 与 critic 分别使用自己的 Adam，学习率为 0.0003 和 0.001。小模型也包含几千个参数，一次计算会同步调整很多数字，无需手动逐个矩阵修改。</p>
+<h2 id="part-58">13. 一轮训练的每一步，按代码顺序展开</h2>
+<h3 id="part-59">13.1 先固定当前策略，收集 1000 步</h3>
+<p>一轮开始创建长度为 1000 的数组，保存 obs、action、reward、value、旧 logp 和自然终止标记。观测形状是 <code>1000×3</code>；其余多数是一条长度 1000 的数组。</p>
+<p>每一步先用 actor 采样动作、用 critic 估计 V，发给环境后收到反馈，再写入数组。采样期间调用 <code>torch.no_grad()</code>，不执行参数优化。因此这一批数据来自固定的采样策略，符合这里 on-policy（使用当前策略新采数据）的基本安排。</p>
+<p>若游戏自然结束，记录该局总奖励和步数，随后 reset 开新局，直到收满这批 1000 步。若一局没有结束，就跨到下一批继续，不能把批次边界当游戏结束。</p>
+<h3 id="part-60">13.2 批次末尾计算优势与 critic 目标</h3>
+<p>若最后一步自然终止，用 0 作为未来价值。若没死，用当前最后观测的 V 估计后续收益。<code>compute_gae</code> 从后向前算 advantage，再产生 ret。</p>
+<p>接着仅对 actor 使用的 advantage 做标准化。ret 保留原尺度，用来更新 critic。</p>
+<h3 id="part-61">13.3 同一批数据做多次优化</h3>
+<p>actor 最多做 80 次全批更新，可能因 KL 检查提前停止；critic 做 80 次全批更新。这里没有再把 1000 步切成 64 条小批，也没有一个跨很久保存旧轨迹的经验回放池。</p>
+<p>数据在这一轮可重复利用，但轮间重新采样。这就是“PPO 会重复用一批数据”与“本地实现仍属于 on-policy 流程”可以同时成立的原因。</p>
+<h3 id="part-62">13.4 记录这一轮并检查时间</h3>
+<p>更新后写一行轮级 CSV，记录步数、近期回报、累计已结束回合数、损失、KL、熵和耗时。再判断是否进入下一轮。</p>
+<p>时间上限在轮间检查，而不是每一步都强行终止。60 分钟到了，如果这一轮已经开始，会把这一整轮采样和更新完成后再停。所以日志总耗时约 61.6 分钟是该实现的自然结果。</p>
+<h3 id="part-63">13.5 保存模型并退出</h3>
+<p>训练退出时在 <code>finally</code> 中保存模型，文件名带运行标签和开始时间。正常结束与 Ctrl+C 都会走该保存逻辑，但代码没有每隔几千步的定期检查点机制，也没有完整恢复采样进度的实现。</p>
+<p>最后一段还没结束的游戏，已经采集的步可以参与当前批更新，但没有完整回合记录。这解释正式数据中的“33000 总步、32647 个已结束回合步数之和、353 步未结束尾段”。</p>
+<h2 id="part-64">14. 参数从哪里来，每个值在控制什么</h2>
+<h3 id="part-65">14.1 论文明确给出、这次沿用的核心设置</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">参数</th><th scope="col">本次值</th><th scope="col">含义</th><th scope="col">依据</th>
+</tr></thead><tbody>
+<tr><td>γ</td><td>0.99</td><td>未来奖励折扣</td><td>论文第 IV-A.3 节</td></tr>
+<tr><td>GAE λ</td><td>0.97</td><td>综合多步 TD 误差的范围</td><td>论文对 PPO 的设置</td></tr>
+<tr><td>clip ε</td><td>0.2</td><td>裁剪目标中的概率比率区间</td><td>论文 PPO 设置</td></tr>
+<tr><td>actor 学习率</td><td>0.0003</td><td>策略 Adam 的步进尺度</td><td>论文 PPO 设置</td></tr>
+<tr><td>critic 学习率</td><td>0.001</td><td>价值 Adam 的步进尺度</td><td>论文 PPO 设置</td></tr>
+<tr><td>隐藏层激活</td><td>ReLU</td><td>增加网络非线性</td><td>论文网络设置与本地实现</td></tr>
+<tr><td>输入归一化</td><td>观测除以 600</td><td>调整输入数量级</td><td>论文要求归一化；具体除数来自本地坐标尺度</td></tr>
+</tbody></table></div>
+<p>论文说超参数多数经网格搜索选定；本轮沿用其报告的值，没有重复运行论文那组搜索。因此可以报告“参考并沿用这些值”，不能说“我重新搜索得到它们最优”。</p>
+<h3 id="part-66">14.2 本地算法默认或工程选择</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">参数</th><th scope="col">本次值</th><th scope="col">作用与来源说明</th>
+</tr></thead><tbody>
+<tr><td>actor 结构</td><td>3→64→64→2</td><td>本地源码和检查点可确认的逐层尺寸</td></tr>
+<tr><td>critic 结构</td><td>3→64→64→1</td><td>同上，不把论文的层数文字当作完全相同证明</td></tr>
+<tr><td>正式每轮采样</td><td>1000 步</td><td>配合约一小时预算，增加更新轮次；不同于常见 Spinning Up 4000 默认</td></tr>
+<tr><td>actor 最大优化次数</td><td>80/轮</td><td>本地采用 Spinning Up 常用设置</td></tr>
+<tr><td>critic 优化次数</td><td>80/轮</td><td>同一整批重复优化</td></tr>
+<tr><td>target_kl</td><td>0.01</td><td>本地采用的额外更新检查</td></tr>
+<tr><td>KL 停止门槛</td><td>0.015</td><td><code>1.5×target_kl</code></td></tr>
+<tr><td>seed</td><td>0</td><td>固定 PyTorch、NumPy 的初始随机过程</td></tr>
+<tr><td>device</td><td>CPU</td><td>类默认值，训练入口没有改动</td></tr>
+<tr><td>单局训练上限</td><td>5000 步</td><td>包装器的预算保护</td></tr>
+<tr><td>等待单次响应上限</td><td>30 秒</td><td>防止反馈无限等待</td></tr>
+<tr><td>step_delay / reset_delay</td><td>0 / 0 秒</td><td>Python 不另加长等待；客户端有约 100 ms 回传节流</td></tr>
+<tr><td>训练预算</td><td>60 分钟，实际约 61.6</td><td>轮间检查时间，因此可能略超</td></tr>
+<tr><td>冒烟采样批</td><td>200 步</td><td>先较快跑通多轮，而不等待正式大批</td></tr>
+</tbody></table></div>
+<p>seed 不能控制客户端 JavaScript <code>Math.random()</code> 生成的全部管道序列。设置 seed 0 也不代表每次在同一组关卡上严格重跑；实际复现还受游戏时序影响。</p>
+<p>理解本轮 PPO 的主线是：actor 决定动作，V critic 提供基准，GAE 综合多步反馈，clip 与 KL 检查控制策略更新。</p>
+<h2 id="part-67">15. 短程冒烟：先确认整条流程会工作</h2>
+<p>原记录先执行约 3 分钟的 smoke 运行，每轮 200 步，最后完成 8 轮、1600 步，记录 66 个已结束回合，轮级末行耗时 185.17 秒。</p>
+<p>冒烟不是只看小游戏有没有动，还要看每批是否收齐、优势是否能计算、PPO 损失是否正常产生、CSV 是否持续写入、退出后能否保存 <code>.pt</code>。</p>
+<pre><code>smoke_epochs_20260925_173327.csv：8 行轮级记录
+smoke_episodes_20260925_173327.csv：66 行已结束回合
+smoke_20260925_173327_model.pt：该次模型权重</code></pre>
+<p>短记录中轮级近期回报从 -304.718 变化到 1388.471，中间存在回落。可以说明程序具备产生学习变化的能力，但预算短、波动大，不能当正式结果。</p>
+<p>正式运行重新创建 PPO 实例。本地 <code>train.py</code> 没有加载 smoke 权重的入口，因此正式训练是自己的随机初始化，不能把 1600 步冒烟直接加到 33000 步正式预算里，称成同一个模型连续训了 34600 步。</p>
+<h2 id="part-68">16. 正式训练：33000 步的结果怎样一步步形成</h2>
+<p>正式文件名时间标记为 <code>20260925_174115</code>，每轮采集 1000 步。运行直到约一小时预算后，完成第 33 轮并保存。</p>
+<h3 id="part-69">16.1 轮级曲线中的进展</h3>
+<p>下表直接摘取正式轮级 CSV 的 <code>mean_return</code>；它是本地程序的近期窗口均值，窗口定义见下一节。</p>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">训练轮</th><th scope="col">累计环境步</th><th scope="col">轮级近期回报</th>
+</tr></thead><tbody>
+<tr><td>1</td><td>1000</td><td>-254.495</td></tr>
+<tr><td>5</td><td>5000</td><td>978.277</td></tr>
+<tr><td>10</td><td>10000</td><td>4390.673</td></tr>
+<tr><td>15</td><td>15000</td><td>10274.583</td></tr>
+<tr><td>20</td><td>20000</td><td>17159.500</td></tr>
+<tr><td>25</td><td>25000</td><td>33154.907</td></tr>
+<tr><td>30</td><td>30000</td><td>55365.140</td></tr>
+<tr><td>33</td><td>33000</td><td>71643.208</td></tr>
+</tbody></table></div>
+<p>这些数字体现后期总体更高。完整 33 点中第 6、15、24 轮相对前轮下降，因此原先笔记的“全程单调上升”不准确。正常学习曲线往往有回落，需要保留而不是只选上升点。</p>
+<h3 id="part-70">16.2 从逐局日志独立复算的结果</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">指标</th><th scope="col">结果</th><th scope="col">说明</th>
+</tr></thead><tbody>
+<tr><td>正式环境步</td><td>33000</td><td>33 批，每批 1000 步</td></tr>
+<tr><td>已结束回合</td><td>401</td><td>逐局 CSV 的 401 行</td></tr>
+<tr><td>最后轮记录耗时</td><td>3697.42 秒，约 61.62 分钟</td><td>不含后续展示，不是游戏每局时间</td></tr>
+<tr><td>整段平均吞吐</td><td>8.93 步/秒</td><td>33000÷3697.42</td></tr>
+<tr><td>最初 20 回合平均回报</td><td>-314.13</td><td>原始奖励求和后再平均</td></tr>
+<tr><td>最后 20 回合平均回报</td><td>54140.82</td><td>固定 20 回合窗口</td></tr>
+<tr><td>最初 20 回合平均长度</td><td>15.45 步</td><td>逐局 episode_steps 求平均</td></tr>
+<tr><td>最后 20 回合平均长度</td><td>782.2 步</td><td>相同的固定窗口规则</td></tr>
+<tr><td>最高已结束单局回报</td><td>164956.207</td><td>单次最高，不代表稳定均值</td></tr>
+<tr><td>最长已结束回合</td><td>2327 步</td><td>与最高回报不是同一个指标</td></tr>
+<tr><td>401 回合长度之和</td><td>32647 步</td><td>不包含尚未结束的尾段</td></tr>
+<tr><td>未结束尾段</td><td>353 步</td><td>33000-32647，不应当作遗失日志</td></tr>
+</tbody></table></div>
+<p>后期回合变长，说明策略逐渐学到更有效的拍翅时机。奖励也变高，但其中有生存时间变长的贡献，不能据此单独断言每一步位置质量改善了多少。</p>
+<h3 id="part-71">16.3 后期仍有明显局间波动</h3>
+<p>最后 20 个回合的最低回报是 4963.816，最高为 164956.207，样本标准差约 46646.64。平均高不等于每局都高；这组结果应描述为“一次运行中出现明显学习进展，后期仍有较大波动”。</p>
+<p>该波动来自同一训练过程的不同回合，不能冒充多次独立训练的稳定性统计。模型在训练中还持续变化，甚至一个回合可以跨更新轮，因而这些回合也不是固定最终策略的独立重复验收。</p>
+<h2 id="part-72">17. 曲线怎样画、怎样读，才能不被数字带偏</h2>
+<h3 id="part-73">17.1 两份 CSV 的职责</h3>
+<p><code>ppo_epochs_20260925_174115.csv</code> 每完成一轮更新写一行，适合看采样批层面的趋势。<code>ppo_episodes_20260925_174115.csv</code> 每回合结束写一行，适合看每局波动、回合长度和固定窗口统计。</p>
+<p>两者的横轴都可用 global_step，表示已经交互了多少步。全局步数不等于训练时间：相同 1000 步在不同机器或负载下可能耗时不同。</p>
+<h3 id="part-74">17.2 为什么 71643.21 与 54140.82 都出现在结果里</h3>
+<p>轮级代码的近期窗口长度为 <code>floor(累计已结束回合数 / 当前轮数)</code>，最少取 1。最后一轮为 floor(401/33)=12，所以 71643.208 是最后 12 个已结束回合的均值。</p>
+<p>54140.8218 则是逐局日志最后 20 个回合的均值。窗口不同，数字当然可能不同。汇报必须标明窗口，不把两者都简称成“最终平均分”。</p>
+<p>而且轮级 <code>episodes</code> 列记录的是累计已结束回合数，不是这一轮新结束了多少局。看某一轮结束局数，需要对相邻两行累计值作差。</p>
+<h3 id="part-75">17.3 20 局滑动平均怎样帮助看趋势</h3>
+<p>逐局原始回报高低波动很大。滑动平均每次取相邻 20 局平均：第一个点取第 1 到 20 局，第二个点取第 2 到 21 局，依次向后滑。</p>
+<p>它能让整体趋势更容易看，但会平滑短暂下降，不能取代原始曲线。相邻滑动窗口共享 19 局数据，也不能把平滑后许多点视作互相独立的重复实验。</p>
+<p><code>plot.py</code> 画逐局曲线时同时保留淡色原始线与 20 局平均线。本 HTML 的结果图也按原始 CSV 重新生成，方便对照。</p>
+<h3 id="part-76">17.4 一个需要避开的日志字段错误</h3>
+<p>原训练代码把 <code>mean_return</code> 又写进了名为 <code>mean_ep_len</code> 的列，导致该列并不是真实平均回合长度。若直接读取这列，会把几万的回报误说成几万步。</p>
+<p>本文所有回合长度都从逐局 <code>episode_steps</code> 重新计算。原记录保留，本次只更正解释，没有为写报告修改原训练程序或历史 CSV。</p>
+<h3 id="part-77">17.5 KL 与熵该怎样解释</h3>
+<p>33 轮日志中的样本 KL 约在 -0.000817 至 0.018338。小负值来自估计方式，超过 0.015 的日志也与“达到门槛后停止后续 actor 更新”的实现相容，不能宣称严格从未超过门槛。</p>
+<p>熵从第一轮约 0.6894 变化到最后约 0.3433。两动作近似等概率时，熵接近 ln2≈0.693；熵下降说明模型在这批观测上的选择倾向变得更明确。</p>
+<p>低熵不天然等于学得好。一个永远不拍翅的错误策略也会很确定，应把熵与真实回报、回合长度共同看。程序只是记录熵，没有显式熵奖励系数。</p>
+<h2 id="part-78">18. 模型保存与演示：训练结束之后得到了什么</h2>
+<h3 id="part-79">18.1 参数文件在哪里</h3>
+<p>正式模型是：</p>
+<pre><code>flappybird_rl/logs/ppo_20260925_174115_model.pt</code></pre>
+<p>检查点只有两个顶层字段 <code>actor</code> 和 <code>critic</code>，分别保存网络权重字典。文件约 40.5 KB，SHA256 为：</p>
+<pre><code>ea5e5d22e4518ccb7a6dd2bb9671afc785af2a029412de0be6bef374c3457ceb</code></pre>
+<p>这枚指纹用于确认拿到的是同一文件。<code>.pt</code> 是 PyTorch 常见后缀，真正格式由 <code>torch.save</code> 决定。</p>
+<p>该文件没有优化器状态、采样数组、随机数状态或训练步数。它足以重建相同结构、加载网络进行推理，但不能说可以一字不差恢复到原训练的下一次更新。</p>
+<h3 id="part-80">18.2 加载时为什么要先建相同网络</h3>
+<p>权重文件主要保存数值，不会自动替任意程序建好同样的计算结构。<code>play.py</code> 先创建相同的 PPO/actor/critic，再把 state_dict 加载进去。若输入维数或隐藏层尺寸变了，矩阵大小就对不上。</p>
+<p>执行动作实际只需要 actor；脚本同时加载 critic 是为了复用同一个类，不代表演示时还需要 critic 来选择按钮。</p>
+<h3 id="part-81">18.3 演示脚本具体做什么</h3>
+<p><code>play.py</code> 默认计划演示 5 局、每局上限 3000 步，使用确定性动作，即每次选 logits 更高的按钮，不做随机探索。脚本不调用 <code>update()</code>，所以不更新权重。</p>
+<p>这些是脚本能力与默认配置，不等于目录里已经存在一份五局完成的评估报告。原单游戏日志目录保存了训练与冒烟 CSV，没有一份对应的最终固定策略独立评估结果表。因此本文不为那次训练补写未记录的“独立评估多少局都通过”。</p>
+<p>组会可以展示训练曲线与保存模型，结论表述为“完成一次单游戏 PPO 训练并观察到改善”。若演示固定模型，应该另记演示预算和结果；本次文档编写没有启动任何游戏或新评估。</p>
+<h2 id="part-82">19. 实际遇到的工程问题与本轮实现边界</h2>
+<h3 id="part-83">19.1 连接与接口问题怎样排查</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">现象</th><th scope="col">应先看什么</th><th scope="col">为什么先查这里</th>
+</tr></thead><tbody>
+<tr><td>Python 一直打印等待客户端</td><td>正确项目是否编译、端口与本地调试设置</td><td>连接未建好，算法还没收到观测</td></tr>
+<tr><td>端口被占用</td><td>是否留有旧 Python 服务</td><td>两个脚本不能同时绑定同一端口</td></tr>
+<tr><td>观测不变化</td><td>客户端计时器、游戏页面、动作接收</td><td>可能是环境没有正常推进</td></tr>
+<tr><td>ModuleNotFoundError</td><td>VS Code 与终端是否选择 rl</td><td>包存在于另一个解释器不代表当前可导入</td></tr>
+<tr><td>unpack 返回值数目错误</td><td>使用原四返回接口还是新五返回封装</td><td>训练代码与环境 API 必须对应</td></tr>
+<tr><td>等待反馈超时</td><td>开发者工具是否暂停、窗口是否关闭</td><td>游戏不回消息时不能靠调 PPO 学习率解决</td></tr>
+</tbody></table></div>
+<p>原项目部分 Python 模块使用平铺导入，从外部工作目录运行可能需要调整模块搜索路径。本轮独立 <code>flappybird_rl</code> 项目把环境与算法放在自己的子包里，并由入口设置搜索路径，减少从不同目录运行时找不到模块的问题。</p>
+<h3 id="part-84">19.2 旧 Gym 与 Gymnasium 的区别落在返回值上</h3>
+<p>原论文示例是 <code>obs,reward,done,info</code>；本地包装器为 <code>obs,reward,terminated,truncated,info</code>，reset 返回 <code>(obs,info)</code>。迁移时不能只替换 import 却忽略调用处。</p>
+<p>这是 API 兼容与终止语义问题，不等于换了学习算法。PPO 的网络和损失仍由本地 PyTorch 代码实现。</p>
+<h3 id="part-85">19.3 观测空间声明与归一化结果不完全对应</h3>
+<p>包装器声明 <code>Box(0,600,shape=(3,))</code>，实际默认返回除以 600 后的数字。当前手写训练器只使用 shape，所以运行中未靠该范围做进一步归一化；但形式上声明与处理后的尺度没有一致描述。</p>
+<p>今后若接入会检查空间或自动处理尺度的工具，应同步修正声明并验证边界。本次报告如实列出这个问题，不把它说成已修改完成。</p>
+<h3 id="part-86">19.4 5000 步截断路径的 GAE 局限</h3>
+<p>训练入口把 terminated 写入 done_buf，并在 terminated 或 truncated 时 reset。若触及 5000 步上限而没有自然死亡，GAE 还可能从已经重置的下一局读取 value，并把后续局信息接到上一局，缺少在截断边界单独使用最终观测价值的处理。</p>
+<p>这条路径需要以后改进。但本次 401 个已结束回合最长 2327 步，记录中未显示触发 5000 步上限；不能把这条潜在路径当作当前已观测到的成绩原因。</p>
+<h3 id="part-87">19.5 保存与故障恢复仍较简单</h3>
+<p>本地脚本只在退出时保存 actor/critic，通信只缓存最近一条消息，未实现请求编号或完整断线续训。因此应保持单客户端，不在训练中反复编译，不把这个起步实验描述成具备完整容错的生产训练平台。</p>
+<h3 id="part-88">19.6 对旧笔记中结论的复核</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">旧表述或容易产生的说法</th><th scope="col">根据记录更准确的表述</th>
+</tr></thead><tbody>
+<tr><td>曲线全程单调上升</td><td>整体上升，第 6、15、24 轮有下降</td></tr>
+<tr><td>最终平均分 71643</td><td>最后轮可变窗口的训练回报均值 71643.208，窗口为 12 局</td></tr>
+<tr><td>最后 20 局平均分 54140</td><td>最后 20 个训练回合的原始奖励回报均值，不是过管分</td></tr>
+<tr><td>mean_ep_len 表示平均步数</td><td>该列误写，步数应从逐局 episode_steps 计算</td></tr>
+<tr><td>完整严格复现论文 Fig.5</td><td>完成论文中一个任务、一种算法的单次本地实现</td></tr>
+<tr><td>高回报说明与论文人类成绩相当</td><td>奖励含义与预算未严格对齐，不作人类水平比较</td></tr>
+<tr><td>模型文件可以完整续训</td><td>只保存 actor/critic 权重，缺少优化器与进度状态</td></tr>
+</tbody></table></div>
+<h2 id="part-89">20. 本次结果与论文对齐到了哪一层</h2>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">比较项</th><th scope="col">论文设置</th><th scope="col">本次实际工作</th><th scope="col">可作出的判断</th>
+</tr></thead><tbody>
+<tr><td>环境平台</td><td>WemiEnv 微信小游戏</td><td>相同平台下的 Flappy Bird 客户端</td><td>平台交互路径已用于训练</td></tr>
+<tr><td>任务范围</td><td>六款游戏</td><td>Flappy Bird 一款</td><td>只覆盖一个任务</td></tr>
+<tr><td>离散算法</td><td>VPG、PPO、TRPO</td><td>PPO</td><td>没有完成三算法比较</td></tr>
+<tr><td>独立运行</td><td>每种算法五次</td><td>正式 PPO 一次，seed 0</td><td>没有多次训练稳定性结论</td></tr>
+<tr><td>框架与实现</td><td>Spinning Up 基准</td><td>本地手写 PyTorch PPO</td><td>关键思想相同，细节不完全一致</td></tr>
+<tr><td>核心 PPO 参数</td><td>γ=.99、λ=.97、ε=.2、两学习率</td><td>沿用</td><td>参数来源明确</td></tr>
+<tr><td>网络描述</td><td>three layers，每层 64 的正文表述</td><td>两隐藏层 64，输出 2/1</td><td>报告实际尺寸，保留表述差异</td></tr>
+<tr><td>曲线统计</td><td>多次运行汇总</td><td>单次训练近期均值与 20 局平滑</td><td>趋势可观察，不能作严格排名</td></tr>
+<tr><td>通信与额外延迟</td><td>有专门测量、延迟对照</td><td>笔记测速与正式吞吐</td><td>没有复现完整延迟实验</td></tr>
+<tr><td>最终推理测评</td><td>论文基准协议</td><td>存在演示脚本，未找到本轮独立评估记录</td><td>以训练记录作为本轮结果证据</td></tr>
+</tbody></table></div>
+<p>本次得到一条完整的入门实践链路：能把原环境接到训练器，理解数据含义，实现 PPO 更新，保存模型并从原始日志解释学习变化。</p>
+<p>结果的范围是这一次运行。本轮没有足够依据判定 PPO 一定优于其他算法、所有设置都最优、模型在各种新管道分布上表现一致，或与论文最终数字严格等价。</p>
+<h2 id="part-90">21. 本次工作的完整逻辑</h2>
+<p>阅读论文后，首先确认它解决的是环境接入问题。接下来沿平台结构找到小游戏内部观测、两按钮动作和距离奖励，再把通信细节封装成可供算法调用的环境。</p>
+<p>有了可靠交互，先通过随机试跑和测速认识数据获取条件，然后用短程冒烟检查采样、GAE、PPO 更新、日志与保存。正式训练使用论文报告的核心 PPO 参数，并按本地预算安排每轮 1000 步。</p>
+<p>训练总计 33000 步。后期训练回报和回合长度明显高于初期，表明策略学到更有效的行为；逐局波动与轮间回落同时保留。最后保存原权重，利用 CSV 和曲线复查结果，明确单次训练与论文多次基准的差别。</p>
+<p>通过这一过程，论文中的“平台、接口、策略、价值、优势与优化”都有了具体对应：平台提供练习场，接口交付数据，策略作出选择，价值网络提供预期，优势比较实际与预期，PPO 控制参数怎样改变。</p>
+<h2 id="part-91">22. 材料索引：每一项结论从哪里查</h2>
+<h3 id="part-92">22.1 论文中的阅读位置</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">本文内容</th><th scope="col">PDF 实际页码</th><th scope="col">对应位置</th>
+</tr></thead><tbody>
+<tr><td>研究动机、平台用途</td><td>1 至 2 页</td><td>Abstract、Introduction、相关背景</td></tr>
+<tr><td>强化学习基础与平台模块</td><td>3 至 4 页</td><td>Background、III-A、Fig.2</td></tr>
+<tr><td>实时交互与 API</td><td>4 至 5 页</td><td>III-B、III-C、Table II、Fig.3</td></tr>
+<tr><td>六任务定义</td><td>5 至 6 页</td><td>III-D、Table III、Fig.4</td></tr>
+<tr><td>平台延迟因素</td><td>6 至 7 页</td><td>III-E</td></tr>
+<tr><td>算法基准与三项研究问题</td><td>7 至 8 页</td><td>IV、Fig.5</td></tr>
+<tr><td>网络与超参数</td><td>8 页</td><td>IV-A.2、IV-A.3</td></tr>
+<tr><td>通信延迟与人工延迟影响</td><td>8 至 9 页</td><td>Table IV、IV-C、IV-D、Fig.6</td></tr>
+<tr><td>平台限制与未来工作</td><td>9 页</td><td>Conclusion</td></tr>
+</tbody></table></div>
+<h3 id="part-93">22.2 本轮代码与数据</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">文件</th><th scope="col">可核对什么</th>
+</tr></thead><tbody>
+<tr><td><a href="../../文献/Wemi_camera_ready.pdf">原论文 PDF</a></td><td>平台设计、实验与参数原文</td></tr>
+<tr><td><a href="../../WemiEnv/README.md">原项目 README</a></td><td>项目入口、接口和接入说明</td></tr>
+<tr><td><a href="../../WemiEnv/vchat_minigame/vchat_Flappybird/lib/wxbird.js">小游戏实际客户端</a></td><td>三维观测、拍翅、奖励、40/100 ms 时序</td></tr>
+<tr><td><a href="../../flappybird_rl/envs/flappybird_env.py">本地环境封装</a></td><td><code>/600</code>、五返回值、超时、单局上限</td></tr>
+<tr><td><a href="../../flappybird_rl/algos/ppo.py">PPO 实现</a></td><td>网络、GAE、clip、KL 与权重保存</td></tr>
+<tr><td><a href="../../flappybird_rl/train.py">训练入口</a></td><td>采样顺序、1000 步批、CSV 字段、时间预算</td></tr>
+<tr><td><a href="../../flappybird_rl/speedtest.py">测速脚本</a></td><td>随机动作与吞吐测量方法</td></tr>
+<tr><td><a href="../../flappybird_rl/plot.py">画图脚本</a></td><td>两种曲线与滑动平均</td></tr>
+<tr><td><a href="../../flappybird_rl/play.py">演示脚本</a></td><td>加载模型、确定性动作与演示预算</td></tr>
+<tr><td><a href="../../flappybird_rl/logs/ppo_epochs_20260925_174115.csv">正式轮级日志</a></td><td>33 轮统计</td></tr>
+<tr><td><a href="../../flappybird_rl/logs/ppo_episodes_20260925_174115.csv">正式逐局日志</a></td><td>401 个已结束回合</td></tr>
+<tr><td><a href="../../flappybird_rl/logs/smoke_epochs_20260925_173327.csv">冒烟轮级日志</a></td><td>1600 步小预算验证</td></tr>
+<tr><td><a href="../../flappybird_rl/logs/ppo_20260925_174115_model.pt">原模型权重</a></td><td>actor/critic 张量与文件指纹</td></tr>
+<tr><td><a href="wemienv_single_tools/assets/source_audit.json">本次只读复核结果</a></td><td>汇总数值、原始文件 SHA256、统计口径</td></tr>
+</tbody></table></div>
+<p>原有 <a href="../../notes/WemiEnv复现实验报告.md">复现实验笔记</a>记录了测速与流程背景；本文的正式成绩以 CSV 为准，代码行为以对应源码为准。本文没有改写历史日志或模型。</p>
+<h3 id="part-94">22.3 理解算法可以接着读的原始资料</h3>
+<p>PPO 原论文：<a href="https://arxiv.org/abs/1707.06347">Proximal Policy Optimization Algorithms</a>，John Schulman 等，2017。先理解 clipped surrogate objective 和实验流程，不必第一次就追完全部推导。</p>
+<p>GAE 原论文：<a href="https://arxiv.org/abs/1506.02438">High-Dimensional Continuous Control Using Generalized Advantage Estimation</a>，John Schulman 等。重点对照 TD 误差的加权累积与 λ 的作用；GAE 的思想也用于本轮离散动作任务。</p>
+<p>实现对照：<a href="https://spinningup.openai.com/en/latest/algorithms/ppo.html">OpenAI Spinning Up 的 PPO 说明</a>。本轮采用一些常见默认值，但实际运行的仍是本地 PyTorch 代码。</p>
+<h2 id="part-95">23. 术语回查与计算自检</h2>
+<h3 id="part-96">23.1 读到这些词时怎样对应回本次任务</h3>
+<div class="table-scroll" tabindex="0" aria-label="表格，可左右滚动"><table><thead><tr>
+<th scope="col">词语</th><th scope="col">白话解释</th><th scope="col">本轮例子</th>
+</tr></thead><tbody>
+<tr><td>向量</td><td>一排数字</td><td>三项观测</td></tr>
+<tr><td>矩阵</td><td>有行列的数字表</td><td>一层神经网络的权重</td></tr>
+<tr><td>张量</td><td>一般化的多维数字容器</td><td>1000×3 的批量状态</td></tr>
+<tr><td>特征</td><td>供网络判断的信息</td><td>小鸟与管道数值</td></tr>
+<tr><td>隐藏层</td><td>输入到输出之间的计算层</td><td>两层 64 单元层</td></tr>
+<tr><td>激活函数</td><td>对中间计算施加非线性</td><td>ReLU</td></tr>
+<tr><td>logits</td><td>变成概率前的分数</td><td>两个动作输出</td></tr>
+<tr><td>概率分布</td><td>各种选择发生可能性的描述</td><td>Categorical 两动作分布</td></tr>
+<tr><td>熵</td><td>分布不确定性的量</td><td>等概率时接近 0.693</td></tr>
+<tr><td>损失</td><td>优化器要降低的误差或负目标</td><td>actor 负目标、critic MSE</td></tr>
+<tr><td>梯度</td><td>参数局部改变怎样影响损失</td><td>反向传播结果</td></tr>
+<tr><td>学习率</td><td>优化步进尺度</td><td>actor 0.0003</td></tr>
+<tr><td>优化器</td><td>根据梯度调整参数的方法</td><td>Adam</td></tr>
+<tr><td>超参数</td><td>人为设定的训练规则</td><td>γ、λ、clip、批大小</td></tr>
+<tr><td>优势</td><td>行为结果相对基准好多少</td><td>GAE 估计</td></tr>
+<tr><td>bootstrap</td><td>用网络预测补未见的未来</td><td>批次末尾 value</td></tr>
+<tr><td>on-policy</td><td>主要使用当前采样策略的新经历学习</td><td>每轮采新 1000 步</td></tr>
+<tr><td>采样批</td><td>一起用于本轮更新的一组记录</td><td>1000 条转移</td></tr>
+<tr><td>随机种子</td><td>某些可控随机过程的起点</td><td>torch/NumPy seed 0</td></tr>
+<tr><td>benchmark</td><td>固定任务、设置与指标组成的基准</td><td>论文六游戏算法实验</td></tr>
+</tbody></table></div>
+<h3 id="part-97">23.2 六个小计算</h3>
+<p>问题一：原观测 <code>[300,420,180]</code> 送给网络是什么？</p>
+<p>答案：<code>[0.5,0.7,0.3]</code>，每项除以 600。奖励没有因此自动除以 600。</p>
+<p>问题二：间隙为 200 至 400，鸟在 350 且未死亡，奖励多少？</p>
+<p>答案：min(350-200,400-350)=50。若已死亡，则按死亡分支为 -10。</p>
+<p>问题三：旧拍翅概率 0.4，新概率 0.6，ratio 多少？正优势 2 时 clip 目标取多少？</p>
+<p>答案：ratio=1.5；取 min(1.5×2,1.2×2)=2.4。它并不把新概率强制改成 0.48。</p>
+<p>问题四：33 轮、每轮 1000 步，是否只更新了 33 次矩阵？</p>
+<p>答案：不是。每轮还有最多 80 次 actor 和 80 次 critic 全批优化，actor 可能早停。保存日志不足以精确复算全部实际 actor 梯度次数。</p>
+<p>问题五：33000 步与已结束回合长度和 32647 步之间相差多少，说明什么？</p>
+<p>答案：353 步，是训练停止时还没有结束的一局尾段。该部分不进入完整回合均值，不表示必然丢了采样。</p>
+<p>问题六：后期平均回报很高，能否写“最终模型固定评估 20 局全部成功”？</p>
+<p>答案：不能。本轮现有证据是训练记录与模型文件；固定最终策略的独立评估需要另有实际运行记录。</p><footer>依据 WemiEnv 论文、原始客户端源码、PPO 源码和训练 CSV 整理。本文互动演示不执行训练或评估。</footer></article></div><script>
+document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>{
+ document.querySelectorAll('[data-panel]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ document.querySelectorAll('.lab-panel').forEach(panel=>panel.hidden=panel.id!==button.dataset.panel);
+}));
+const y=document.getElementById('bird-y'), dead=document.getElementById('dead');
+function updateReward(){const value=Number(y.value), reward=dead.checked?-10:(value>200&&value<400?Math.min(value-200,400-value):value<200?value-200:400-value);document.getElementById('bird-y-value').textContent=value;document.getElementById('bird-dot').style.top=(value/600*100)+'%';document.getElementById('reward-value').textContent='reward = '+reward.toFixed(1);}
+y.addEventListener('input',updateReward);dead.addEventListener('change',updateReward);updateReward();
+const ratio=document.getElementById('ratio');
+function updateClip(){const r=Number(ratio.value), unclipped=r*2, clipped=Math.min(unclipped,Math.min(Math.max(r,.8),1.2)*2);document.getElementById('ratio-value').textContent=r.toFixed(2);document.getElementById('clip-value').textContent='未裁剪目标 = '+unclipped.toFixed(2)+'；裁剪后目标 = '+clipped.toFixed(2);}
+ratio.addEventListener('input',updateClip);updateClip();
+document.getElementById('gae-value').textContent=(.896+.99*.97*.798+Math.pow(.99*.97,2)*-1.2).toFixed(5);
+const nav=document.getElementById('contents'),toggle=document.getElementById('nav-toggle');toggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');toggle.setAttribute('aria-expanded','false');}));
+let size=17;document.querySelectorAll('[data-size]').forEach(b=>b.addEventListener('click',()=>{size=Math.min(23,Math.max(15,size+Number(b.dataset.size)));document.documentElement.style.setProperty('--size',size+'px');document.body.style.fontSize=size+'px';}));document.getElementById('print').addEventListener('click',()=>window.print());
+function progress(){const max=document.documentElement.scrollHeight-innerHeight;document.querySelector('.progress').style.width=(max>0?scrollY/max*100:0)+'%';}addEventListener('scroll',progress,{passive:true});addEventListener('resize',progress);progress();
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)nav.querySelectorAll('a').forEach(a=>a.classList.toggle('current',a.hash==='#'+e.target.id));}),{rootMargin:'-8% 0px -75% 0px'});document.querySelectorAll('article h2[id]').forEach(h=>observer.observe(h));
+</script></body></html>
