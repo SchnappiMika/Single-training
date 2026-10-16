@@ -1,0 +1,66 @@
+# 文件索引
+
+GitHub 仓库中的文件逐项记录。`.pt`、`.zip` 等重型文件也会在 Release 中提供。
+
+| 路径 | 字节数 | SHA256 |
+|---|---:|---|
+| `docs/DIRECTORY_STRUCTURE.md` | 3130 | `307c669e2782a6daab05c4c1c0bf7a5d16189a6affe00cb8adcf48f57c217e4b` |
+| `docs/learning/WemiEnv_论文学习与FlappyBird单游戏训练.html` | 87323 | `852f5268ff64055dfeb3ff936825f9eefc74c013c8d0ab7f5bc4abf5ba6e261b` |
+| `docs/learning/WemiEnv_论文学习与FlappyBird单游戏训练.md` | 60755 | `a73768e45671dcf6d13af1df1bbbd6350bc7abc0c7e882923e2490a1514898d0` |
+| `docs/PACKAGING_POLICY.md` | 522 | `27642ecb9a2934b808f1e26b8e08bf2e84da12b2546e452f4b5d2b6c8de052e0` |
+| `docs/requirements.txt` | 107 | `fd8e0cfc927d16093619e464f04b9de49fa8e6aad006ca07c36cb446594ab651` |
+| `docs/THIRD_PARTY.md` | 529 | `c5405f9cbbecbcf23fc230c837fd5f45ee3dae16160e2c373638c51df9d80fd8` |
+| `docs/TRAINING_SCOPE.md` | 657 | `150a54aeebb680e8b90f95281404f238189cf4dd63f1febef25cc2bfdf065a5f` |
+| `flappybird_rl/algos/__init__.py` | 78 | `7493641fc931fdeb24d8bcaa2daa322db0e10fe7d7d15df8f29bb928e44f98ed` |
+| `flappybird_rl/algos/ppo.py` | 8095 | `db4eb45a9de69bc55c9a19a255fd4bc4556cb1de78f9d4f428cb423baa576755` |
+| `flappybird_rl/envs/__init__.py` | 65 | `ac362ff271727981f3f9ac02825de7dd03744414a455420db281dcff9bc87fe5` |
+| `flappybird_rl/envs/flappybird_env.py` | 7157 | `da4993a52418407ac1110366738c379a9eca25fca3f6b47a109159e11aa5512a` |
+| `flappybird_rl/figures/flappybird_episodes.png` | 64913 | `fad6ad7a9fcfa96aed90457476bf6b9f89330f9d77ad9f8563f1bda599220ad9` |
+| `flappybird_rl/figures/flappybird_epochs.png` | 45637 | `ffaa6762df2e7443ef385c9f024c8effb8d662e866bfcd26e2a2bb1276ef9e2f` |
+| `flappybird_rl/logs/ppo_20260925_174115_model.pt` | 40511 | `ea5e5d22e4518ccb7a6dd2bb9671afc785af2a029412de0be6bef374c3457ceb` |
+| `flappybird_rl/logs/ppo_episodes_20260925_174115.csv` | 11408 | `70014dba999965cefa05b4562cc486a5c1ad15e55d077d19dbc97a0836ee92e4` |
+| `flappybird_rl/logs/ppo_epochs_20260925_174115.csv` | 2607 | `05e2229c87c65c6972065f3d296a19694609233e3daccde12594717240b04b6c` |
+| `flappybird_rl/logs/smoke_20260925_173327_model.pt` | 40511 | `c1d72daf4222d1e89a866c0fc452c9150fb3e405c22fd6fe45c802e93f823c42` |
+| `flappybird_rl/logs/smoke_episodes_20260925_173327.csv` | 1777 | `49d46ea33302ec5d094de1da3c79a05943b8b772acfd140e63e7533bc2b48bc3` |
+| `flappybird_rl/logs/smoke_epochs_20260925_173327.csv` | 657 | `05e0d3582a85aaafc685e170b6159ebe2f627e8e3d7d926d483b9ed011a3aaab` |
+| `flappybird_rl/play.py` | 4493 | `74b9f33a9f3f1daf28a4877ddd3a989cc8bab88d95487ab6a13ba9ff10c3ebad` |
+| `flappybird_rl/plot.py` | 4221 | `3241fa6765ffb62b84451a9b6287672caf85efbe0da404964cf310570a2ae6ab` |
+| `flappybird_rl/README.md` | 3063 | `6a48d1f54dc46837c0ed82c33bd42b72315f977789956ed56ffb3c4d9ebcf39b` |
+| `flappybird_rl/speedtest.py` | 2833 | `1cdcbba1bc0aa4efd488edd521d2023b9b1f5026effd17713ea8bd2ff6300fd6` |
+| `flappybird_rl/train.py` | 8028 | `fdb1bd8218656946b32a43a85a6fa41afb5936b3b57b83f10630da07367dd089` |
+| `notes/WemiEnv复现实验报告.md` | 15073 | `3060b6057054a8bc8a2fcaae501928cb23f7770aaee78d4d4d2525c79a39244b` |
+| `README.md` | 5061 | `4f47bf5779ee1e6e51fbe532589819f3c7037adbfdc63c0433bddf7b1f44f62e` |
+| `tools/build_release.py` | 14955 | `a74649f42753145aacc77477a8c8791462fc29e03c6a32b5f4db2558fa747c80` |
+| `tools/verify_archive.py` | 1196 | `cec87ebcaf739a5af1e1d1119e4db2ceaa902dbb4a133bf4b6e7ae0f6a323b9f` |
+| `WemiEnv/README.md` | 7958 | `a6c0693b8040a9be5989c2eb6bbc4accd4c92322d6a90a9753a59fd78fc7cc2f` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/app.js` | 794 | `d8133faf3ae2d1103c2df35f6a566bbbc3ef0055e410614cc59f47f2b4746243` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/app.json` | 320 | `e413de783af4d12f1a674fb5a2aac95b03f4b3855496020b6283111bcacee676` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/app.wxss` | 253 | `34eae77e08aa4ff7bd8c07f12d8e05ae26a9ac0c6b3f87aa58b73896a4da5086` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/images/0.gif` | 1654 | `e2d14381495bc08492b3f29e40e1f36634ec477a7fc1e0fb6e30cf654e1f6ffe` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/images/1.gif` | 1664 | `d75f135231e15215744163e6f0eb5025a1f78cf7b4e6cc1c487f2549e4e2ef31` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/images/2.gif` | 1666 | `ab9f57f7b0a152d65f1e04398e2cecded2fc996abacee813049c8a50d74b8139` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/images/bg.png` | 25962 | `7ff67482e4c5d4de788ab3fbcaacaa33db8b7430f6b94df9c9b71e404e5434bf` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/images/ground.png` | 4181 | `fa821b23f8b7d09d86dd05358595925313f647c78c2392d039ddd8b0e36b03db` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/images/pipe.png` | 399248 | `2d63c88094ce23661334433a7f2a21bfc2b971ccab2b74b47832d7006e74d3d7` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/lib/wxbird.js` | 10950 | `31670b91a05c0211ca6c518576080913f385c79a04afe4980c4673e3b8f4aac5` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/bird/bird.js` | 1558 | `309530dd6b2c43d080c89b398a950fd795f44b424000c98e3b8d538faf5a2979` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/bird/bird.json` | 47 | `b4a700851b2e54dc8238306236e330aff71ca15b58dc1d80cb00ba5b1ce703e6` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/bird/bird.wxml` | 361 | `a570fee3613215da66ee69df0734cda7b0773d367b2ef335e0a2d8dd07c900e9` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/bird/bird.wxss` | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/index/index.js` | 504 | `38fc4552c8a192673b1ae8a9d8070b63ea667fa6045d6e369894da51e4cc4103` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/index/index.wxml` | 365 | `f33e0d5c249ebc8d816260a8a74acee405bc435bc43c2385b1ca3dca9d54f5d2` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/index/index.wxss` | 288 | `d7ce0b22dfd3a33192a36866223dee5a3f678e2facbf0b6ba684266b71d0e168` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/logs/logs.js` | 280 | `0b22ecaa198decd19014e0c505d174979927610f2a2e8e695324cf4186633fc8` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/logs/logs.json` | 56 | `87ade7aeceeb1ff760af1e15445ce6fdeb425be6cd2baec3ed41949d065ca682` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/logs/logs.wxml` | 179 | `074d3d78413a640ced6d6697b9ddf1d3c927983911dcaabf6e7d76ffb52b7cee` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/pages/logs/logs.wxss` | 114 | `4baa8a890d7d60a162627d4c15047b39e77267dc751cc81bab3fe0d146c124a4` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/project.config.json` | 898 | `9c1583c6f593b82502253940965bd85d437018c3c90a514a2b7eba071c6f1ae7` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/README.md` | 1427 | `a9ca4cc256f3659cf930f811202799e6b4a5616e6599657343fbf9501c459b7b` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/refile/WAService.js` | 140747 | `c8caa8ccb74efcd30d9d014913e3fbc8562adf851da715ec0854141dcd2ace95` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/utils/emitter.js` | 539 | `445d33661aa0299be536f38e1aace8cca0e65a9ff755401ee2e6b326c4fa4083` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/utils/interact.js` | 1906 | `d9ddf376a10754229a104bcedea5903ac5a6dc9976e1d5ffaf7f0be7142a8831` |
+| `WemiEnv/vchat_minigame/vchat_Flappybird/utils/util.js` | 481 | `861b2355975ad5db2de665550e0b4e89f696c8d3683d955e235386f058857280` |
+| `WemiEnv/WemiEnv/Flappybird.py` | 4995 | `d370ddf2e8da97023d937883bfac29d17c6b9960442c81717ef5292eef1a9763` |
+| `WemiEnv/WemiEnv/interact.py` | 2710 | `fbcdc6deb94f8a48c5dfa83ce3047f86f9a01852620ac8d4705ba0103e32b491` |
+| `WemiEnv/WemiEnv/WemiEnv.py` | 478 | `e26e88de402d27b38f3fd96315cdde1bb7224c764b2cb61e222cf72954b6f244` |
+| `文献/Wemi_camera_ready.pdf` | 5579848 | `2d25b5ff61c9e2327ae639f72dc6d202d8773f7f040c414079a487774848b9d7` |
