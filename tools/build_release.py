@@ -229,7 +229,7 @@ def build(workspace, output, date):
     shutil.copy2(Path(__file__).resolve(), root / "tools/build_release.py")
     make_docs(root)
     make_index(root)
-    manifest = {"format_version": 1, "created_at_utc": datetime.now(timezone.utc).isoformat(), "repository": "SchnappiMika/Single-training", "private": True, "training_started": False, "files": [], "excluded": excluded}
+    manifest = {"format_version": 1, "created_at_utc": datetime.now(timezone.utc).isoformat(), "repository": "Tiramori/Single-training", "private": True, "training_started": False, "files": [], "excluded": excluded}
     for path in sorted(root.rglob("*")):
         if path.is_file() and ".git" not in path.parts:
             manifest["files"].append({"path": path.relative_to(root).as_posix(), "bytes": path.stat().st_size, "sha256": sha256(path), "storage": "release" if path.suffix.lower() in HEAVY_SUFFIXES or path.stat().st_size >= 90 * 1024 * 1024 else "git"})
